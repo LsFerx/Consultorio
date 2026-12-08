@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+final DateTime minSupportedDate = DateTime(1900, 1, 1);
+final DateTime maxSupportedDate = DateTime(2100, 12, 31);
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

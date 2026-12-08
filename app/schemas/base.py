@@ -7,6 +7,7 @@ from ..utils import parse_fecha, parse_fecha_hora
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _URL = re.compile(r"^https?://\S+$")
+_TELEFONO = re.compile(r"^\+?[0-9\s().-]+$")
 
 
 class Validador:
@@ -50,6 +51,17 @@ class Validador:
                 self.errores[campo] = "Correo electrónico no válido."
             else:
                 self.limpio[campo] = v.lower()
+        return self
+
+    def telefono(self, campo, requerido=False):
+        ok, v = self._obtener(campo, requerido)
+        if ok:
+            digitos = re.sub(r"\D", "", v) if isinstance(v, str) else ""
+            if (not isinstance(v, str) or len(v) > 30 or not _TELEFONO.fullmatch(v)
+                    or not 7 <= len(digitos) <= 15):
+                self.errores[campo] = "Escribe un teléfono válido con entre 7 y 15 dígitos."
+            else:
+                self.limpio[campo] = v
         return self
 
     def url(self, campo, requerido=False):

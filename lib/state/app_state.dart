@@ -73,6 +73,7 @@ class AppState extends ChangeNotifier {
     required String contacto,
     required String estatus,
     required bool terms,
+    bool termsAccepted = false,
   }) async {
     final trimmed = contacto.trim();
     final isEmail = trimmed.contains('@');
@@ -96,13 +97,17 @@ class AppState extends ChangeNotifier {
       response['consultante'] as Map<String, dynamic>,
     );
     patients.add(patient);
-    if (terms) {
+    if (terms || termsAccepted) {
       try {
         await ApiClient.post(
           '/consultantes/${patient.id}/terminos/aceptacion',
-          {'terminos_enviados': true},
+          {
+            'terminos_enviados': true,
+            'terminos_aceptados': termsAccepted,
+          },
         );
         patient.termsDelivered = true;
+        patient.termsAccepted = termsAccepted;
       } catch (_) {
         // El alta ya se guardó; deja constancia de que el estado de términos
         // no se confirmó para evitar duplicar al consultante si se reintenta.
@@ -121,6 +126,7 @@ class AppState extends ChangeNotifier {
     final expediente = response['expediente'] as Map<String, dynamic>? ?? {};
     patient.motivo = (expediente['motivo_consulta'] ?? '').toString();
     patient.termsDelivered = expediente['terminos_enviados'] == true;
+    patient.termsAccepted = expediente['terminos_aceptados'] == true;
     final antecedentes = (expediente['antecedentes'] ?? '').toString();
     final extra = _jsonMap(antecedentes);
     if (extra == null) {

@@ -7,6 +7,11 @@ from flask import current_app, request
 
 from .errors import ApiError
 
+FECHA_MINIMA = date(1900, 1, 1)
+FECHA_MAXIMA = date(2100, 12, 31)
+FECHA_HORA_MINIMA = datetime(1900, 1, 1)
+FECHA_HORA_MAXIMA = datetime(2100, 12, 31, 23, 59, 59)
+
 
 def zona_horaria() -> ZoneInfo:
     return ZoneInfo(current_app.config["TIMEZONE"])
@@ -23,15 +28,29 @@ def hoy() -> date:
 
 def parse_fecha_hora(valor: str) -> datetime:
     """Acepta ISO 8601. Si trae zona horaria, se convierte a la zona de la clienta."""
-    texto = valor.strip().replace("Z", "+00:00")
+    texto = valor.strip()
+    if texto.endswith(("Z", "z")):
+        texto = texto[:-1] + "+00:00"
     dt = datetime.fromisoformat(texto)
     if dt.tzinfo is not None:
-        dt = dt.astimezone(zona_horaria()).replace(tzinfo=None)
-    return dt.replace(microsecond=0)
+        try:
+            dt = dt.astimezone(zona_horaria()).replace(tzinfo=None)
+        except (OverflowError, ValueError) as exc:
+            raise ValueError("Fecha y hora fuera del rango admitido.") from exc
+    dt = dt.replace(microsecond=0)
+    if not FECHA_HORA_MINIMA <= dt <= FECHA_HORA_MAXIMA:
+        raise ValueError("La fecha y hora debe estar entre 1900 y 2100.")
+    return dt
 
 
 def parse_fecha(valor: str) -> date:
-    return date.fromisoformat(valor.strip()[:10])
+    texto = valor.strip()
+    if len(texto) != 10:
+        raise ValueError("Se requiere el formato AAAA-MM-DD.")
+    resultado = date.fromisoformat(texto)
+    if not FECHA_MINIMA <= resultado <= FECHA_MAXIMA:
+        raise ValueError("La fecha debe estar entre 1900 y 2100.")
+    return resultado
 
 
 def iso(valor):
@@ -65,7 +84,7 @@ def arg_fecha(nombre: str, requerido=False):
     try:
         return parse_fecha(valor)
     except ValueError:
-        raise ApiError(400, "datos_invalidos", f"'{nombre}' debe tener formato AAAA-MM-DD.")
+        raise ApiError(400, "datos_invalidos", f"'{nombre}' debe ser una fecha válida entre 1900 y 2100 (AAAA-MM-DD).")
 
 
 def arg_int(nombre: str):

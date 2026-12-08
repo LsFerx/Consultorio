@@ -73,6 +73,13 @@ def crear_pago(data: dict) -> Pago:
         if s is None or s.consultante_id != c.id:
             raise ApiError(400, "datos_invalidos", "Revisa los datos marcados.",
                            {"sesion_id": "La sesión no existe o no pertenece a este consultante."})
+        if s.estado_sesion in ("cancelada", "reprogramada"):
+            raise ApiError(409, "sesion_no_pagable", "No se puede registrar un pago para una sesión cancelada o reprogramada.")
+        pago_existente = db.session.scalar(db.select(Pago.id).where(
+            Pago.sesion_id == s.id, Pago.estado_pago != "cancelado").limit(1))
+        if pago_existente is not None:
+            raise ApiError(409, "duplicado", "Esta sesión ya tiene un pago activo registrado.",
+                           {"sesion_id": "La sesión ya tiene un pago asociado."})
     datos["fecha_pago"] = datos.get("fecha_pago") or hoy()
     datos["estado_pago"] = datos.get("estado_pago") or "pagado"
     p = Pago(**datos)

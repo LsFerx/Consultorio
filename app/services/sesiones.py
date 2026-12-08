@@ -8,7 +8,7 @@ from ..extensions import db
 from ..models import Consultante, Sesion
 from ..models.sesion import ESTADOS_ACTIVOS
 from ..schemas.sesiones import validar_cambio_estado, validar_sesion
-from ..utils import ahora, iso
+from ..utils import FECHA_HORA_MAXIMA, FECHA_HORA_MINIMA, ahora, iso
 from . import consultantes as svc_consultantes
 
 
@@ -36,6 +36,12 @@ def consulta_lista(desde=None, hasta=None, consultante_id=None, estado=None, mod
 
 def verificar_traslape(usuario_id: int, inicio: datetime, fin: datetime, excluir_id: int | None = None):
     """Regla: un mismo usuario no puede tener dos sesiones activas que se traslapen."""
+    if not FECHA_HORA_MINIMA <= inicio <= FECHA_HORA_MAXIMA:
+        raise ApiError(400, "datos_invalidos", "La fecha de inicio debe estar entre 1900 y 2100.",
+                       {"fecha_hora_inicio": "Fecha fuera del rango admitido."})
+    if not FECHA_HORA_MINIMA <= fin <= FECHA_HORA_MAXIMA:
+        raise ApiError(400, "datos_invalidos", "La fecha final debe estar entre 1900 y 2100.",
+                       {"fecha_hora_fin": "Fecha fuera del rango admitido."})
     if fin <= inicio:
         raise ApiError(400, "datos_invalidos", "Revisa los datos marcados.",
                        {"fecha_hora_fin": "Debe ser posterior a la hora de inicio."})
@@ -82,6 +88,12 @@ def actualizar(s: Sesion, data: dict) -> Sesion:
             datos.pop(campo)
     inicio = datos.get("fecha_hora_inicio", s.fecha_hora_inicio)
     fin = datos.get("fecha_hora_fin", s.fecha_hora_fin)
+    if not FECHA_HORA_MINIMA <= inicio <= FECHA_HORA_MAXIMA:
+        raise ApiError(400, "datos_invalidos", "La fecha de inicio debe estar entre 1900 y 2100.",
+                       {"fecha_hora_inicio": "Fecha fuera del rango admitido."})
+    if not FECHA_HORA_MINIMA <= fin <= FECHA_HORA_MAXIMA:
+        raise ApiError(400, "datos_invalidos", "La fecha final debe estar entre 1900 y 2100.",
+                       {"fecha_hora_fin": "Fecha fuera del rango admitido."})
     if s.estado_sesion in ESTADOS_ACTIVOS:
         verificar_traslape(s.usuario_id, inicio, fin, excluir_id=s.id)
     elif fin <= inicio:
@@ -99,6 +111,8 @@ def cambiar_estado(s: Sesion, data: dict) -> dict:
     nuevo = datos["estado_sesion"]
     if s.estado_sesion in ("cancelada", "reprogramada") and nuevo != s.estado_sesion:
         raise ApiError(409, "estado_final", f"La sesión ya está {s.estado_sesion} y no puede cambiar de estado.")
+    if s.estado_sesion == "realizada" and nuevo != "realizada":
+        raise ApiError(409, "estado_final", "Una sesión realizada no puede cambiar a otro estado.")
 
     if nuevo == "reprogramada":
         inicio = datos["nueva_fecha_hora_inicio"]

@@ -52,6 +52,7 @@ class Patient {
   String estatus;
   int? estadoId;
   bool termsDelivered;
+  bool termsAccepted;
 
   // Mapa de seguimiento (expediente)
   String motivo = '';
@@ -72,6 +73,7 @@ class Patient {
     this.estatus = 'Activo',
     this.estadoId,
     this.termsDelivered = false,
+    this.termsAccepted = false,
   });
 }
 

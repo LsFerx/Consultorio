@@ -40,7 +40,10 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Future<void> _loadWeek() async {
-    final end = DateTime(_week.year, _week.month, _week.day + 6);
+    final requestedEnd = DateTime(_week.year, _week.month, _week.day + 6);
+    final end = requestedEnd.isAfter(maxSupportedDate)
+        ? maxSupportedDate
+        : requestedEnd;
     try {
       await appState.loadCalendar(_week, end);
     } catch (error) {
@@ -49,9 +52,16 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   void _shiftWeek(int weeks) {
-    setState(
-      () => _week = DateTime(_week.year, _week.month, _week.day + 7 * weeks),
-    );
+    final requested = DateTime(_week.year, _week.month, _week.day + 7 * weeks);
+    final minimumWeek = weekStart(minSupportedDate);
+    final maximumWeek = weekStart(maxSupportedDate);
+    setState(() {
+      _week = requested.isBefore(minimumWeek)
+          ? minSupportedDate
+          : requested.isAfter(maximumWeek)
+              ? maximumWeek
+              : requested;
+    });
     _loadWeek();
   }
 
@@ -124,7 +134,7 @@ class _CalendarPageState extends State<CalendarPage> {
               } catch (error) {
                 if (mounted) showSnack(context, 'No se pudo cancelar: $error');
               }
-              Navigator.of(ctx).pop();
+              if (ctx.mounted) Navigator.of(ctx).pop();
             },
             child: const Text(
               'Eliminar',
@@ -320,7 +330,7 @@ class _CalendarPageState extends State<CalendarPage> {
           LabeledField(
             label: 'Consultante',
             child: DropdownButtonFormField<String>(
-              value: _patientId,
+              initialValue: _patientId,
               decoration: inputDeco('Seleccionar consultante'),
               items: [
                 for (final p in appState.patients)

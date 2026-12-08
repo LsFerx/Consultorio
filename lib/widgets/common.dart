@@ -242,11 +242,17 @@ class DateField extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(6),
       onTap: () async {
+        final candidate = value ?? DateTime.now();
+        final initialDate = candidate.isBefore(minSupportedDate)
+            ? minSupportedDate
+            : candidate.isAfter(maxSupportedDate)
+                ? maxSupportedDate
+                : candidate;
         final picked = await showDatePicker(
           context: context,
-          initialDate: value ?? DateTime.now(),
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2100),
+          initialDate: initialDate,
+          firstDate: minSupportedDate,
+          lastDate: maxSupportedDate,
         );
         if (picked != null) onChanged(dateOnly(picked));
       },

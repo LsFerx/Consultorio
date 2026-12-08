@@ -4,7 +4,7 @@ from .base import Validador
 def validar_consultante(data: dict, parcial=False) -> dict:
     v = Validador(data, parcial)
     v.texto("nombre_completo", requerido=True, max_len=200)
-    v.texto("telefono", max_len=30)
+    v.telefono("telefono")
     v.correo("correo")
     v.fecha("fecha_nacimiento")
     v.texto("notas_generales")

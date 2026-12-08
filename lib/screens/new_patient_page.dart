@@ -17,7 +17,8 @@ class _NewPatientPageState extends State<NewPatientPage> {
   final _nombre = TextEditingController();
   final _contacto = TextEditingController();
   String _estatus = 'Activo';
-  bool _terms = false;
+  bool _termsDelivered = false;
+  bool _termsAccepted = false;
 
   @override
   void dispose() {
@@ -33,13 +34,15 @@ class _NewPatientPageState extends State<NewPatientPage> {
         nombre: _nombre.text.trim(),
         contacto: _contacto.text.trim(),
         estatus: _estatus,
-        terms: _terms,
+        terms: _termsDelivered,
+        termsAccepted: _termsAccepted,
       );
       if (!mounted) return;
       showSnack(
         context,
-        _terms && !p.termsDelivered
-            ? 'Paciente registrado; no se confirmó la entrega de términos.'
+        _termsDelivered &&
+                (!p.termsDelivered || (_termsAccepted && !p.termsAccepted))
+            ? 'Paciente registrado; no se confirmó el estado de los términos.'
             : 'Paciente registrado',
       );
       final nav = Navigator.of(context);
@@ -82,12 +85,26 @@ class _NewPatientPageState extends State<NewPatientPage> {
                       child: TextFormField(
                         controller: _contacto,
                         decoration: inputDeco('Teléfono o correo electrónico'),
+                        validator: (value) {
+                          final contact = (value ?? '').trim();
+                          if (contact.isEmpty) return null;
+                          final isEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(contact);
+                          final digits = contact.replaceAll(RegExp(r'\D'), '');
+                          final isPhone = RegExp(r'^\+?[0-9\s().-]+$')
+                                  .hasMatch(contact) &&
+                              digits.length >= 7 &&
+                              digits.length <= 15;
+                          return isEmail || isPhone
+                              ? null
+                              : 'Escribe un teléfono válido o un correo electrónico';
+                        },
                       ),
                     ),
                     LabeledField(
                       label: 'Estatus',
                       child: DropdownButtonFormField<String>(
-                        value: _estatus,
+                        initialValue: _estatus,
                         decoration: inputDeco(),
                         items: const ['Activo', 'En pausa', 'Concluido']
                             .map(
@@ -124,10 +141,25 @@ class _NewPatientPageState extends State<NewPatientPage> {
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      value: _terms,
-                      onChanged: (v) => setState(() => _terms = v ?? false),
+                      value: _termsDelivered,
+                      onChanged: (v) => setState(() {
+                        _termsDelivered = v ?? false;
+                        if (!_termsDelivered) _termsAccepted = false;
+                      }),
                       title: const Text(
                         'Se entregó el PDF de términos y condiciones',
+                      ),
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _termsAccepted,
+                      onChanged: (v) => setState(() {
+                        _termsAccepted = v ?? false;
+                        if (_termsAccepted) _termsDelivered = true;
+                      }),
+                      title: const Text(
+                        'El paciente aceptó los términos y condiciones',
                       ),
                     ),
                     const SizedBox(height: 12),

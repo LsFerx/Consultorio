@@ -150,6 +150,7 @@ Registrar sesión:
 }
 ```
 - En vez de `duracion_minutos` puedes mandar `fecha_hora_fin`. Si no mandas ninguno: 60 min.
+- Para registrar directamente una sesión clínica ya realizada, puedes enviar `"estado_sesion": "realizada"`; el valor predeterminado sigue siendo `programada`.
 - `enlace_meet` solo se guarda si la modalidad es `en_linea`.
 - Si choca con otra sesión: `409 traslape_horario`, con `detalles.sesion_existente`.
 

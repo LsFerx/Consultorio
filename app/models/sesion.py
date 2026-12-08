@@ -9,7 +9,7 @@ from .base import TimestampMixin
 MODALIDADES = ("presencial", "en_linea")
 ESTADOS_SESION = ("programada", "realizada", "cancelada", "reprogramada")
 # Estados que ocupan el horario (se usan para detectar traslapes)
-ESTADOS_ACTIVOS = ("programada", "realizada")
+ESTADOS_ACTIVOS = ("programada",)
 
 
 class Sesion(TimestampMixin, db.Model):

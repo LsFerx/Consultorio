@@ -83,6 +83,24 @@ class ApiClient {
     }
   }
 
+  static void openGoogleCalendarEvent(DateTime start, {int durationMinutes = 50}) {
+    final end = start.add(Duration(minutes: durationMinutes));
+    String googleDate(DateTime date) =>
+        '${date.toUtc().year.toString().padLeft(4, '0')}'
+        '${date.toUtc().month.toString().padLeft(2, '0')}'
+        '${date.toUtc().day.toString().padLeft(2, '0')}T'
+        '${date.toUtc().hour.toString().padLeft(2, '0')}'
+        '${date.toUtc().minute.toString().padLeft(2, '0')}'
+        '${date.toUtc().second.toString().padLeft(2, '0')}Z';
+    final uri = Uri.https('calendar.google.com', '/calendar/render', {
+      'action': 'TEMPLATE',
+      'text': 'Consulta terapéutica',
+      'dates': '${googleDate(start)}/${googleDate(end)}',
+      'details': 'Sesión programada desde Consultorio.',
+    });
+    transport.openExternalUrl(uri.toString());
+  }
+
   static void openTermsPdf(String patientId) {
     transport.openApiDocument(
       '$_baseUrl/consultantes/$patientId/terminos?descargar=1',

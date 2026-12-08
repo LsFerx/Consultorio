@@ -71,8 +71,9 @@ def _normalizar_meet(s: Sesion):
 def crear(data: dict) -> Sesion:
     datos = validar_sesion(data)
     svc_consultantes.obtener(datos["consultante_id"])
+    estado = datos.pop("estado_sesion", "programada")
     verificar_traslape(g.usuario.id, datos["fecha_hora_inicio"], datos["fecha_hora_fin"])
-    s = Sesion(usuario_id=g.usuario.id, estado_sesion="programada", **datos)
+    s = Sesion(usuario_id=g.usuario.id, estado_sesion=estado, **datos)
     _normalizar_meet(s)
     db.session.add(s)
     return s

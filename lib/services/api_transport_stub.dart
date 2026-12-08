@@ -13,3 +13,9 @@ void openApiDocument(String url) {
     'La apertura de documentos está disponible en Flutter Web.',
   );
 }
+
+void openExternalUrl(String url) {
+  throw UnsupportedError(
+    'La apertura de enlaces está disponible en Flutter Web.',
+  );
+}

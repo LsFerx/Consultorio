@@ -10,6 +10,7 @@ def validar_sesion(data: dict, parcial=False) -> dict:
     v = Validador(data, parcial)
     if not parcial:
         v.entero("consultante_id", requerido=True, minimo=1)
+        v.opcion("estado_sesion", ("programada", "realizada"))
     v.fecha_hora("fecha_hora_inicio", requerido=True)
     v.fecha_hora("fecha_hora_fin")
     v.entero("duracion_minutos", minimo=1)

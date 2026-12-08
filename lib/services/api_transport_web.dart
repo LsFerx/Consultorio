@@ -29,6 +29,10 @@ void openApiDocument(String url) {
   html.window.open(url, '_blank');
 }
 
+void openExternalUrl(String url) {
+  html.window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 class ApiTransportException implements Exception {
   const ApiTransportException(this.message);
   final String message;

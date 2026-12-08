@@ -201,16 +201,18 @@ class AppState extends ChangeNotifier {
       'consultante_id': int.parse(patientId),
       'fecha_hora_inicio': _dateTimeForApi(start),
       'duracion_minutos': 50,
+      'estado_sesion': 'realizada',
       'modalidad': _modalidadForApi(session.modalidad),
       'notas_sesion': session.notaPersonal,
       'mapa_seguimiento': mapa,
     });
     final created = response['sesion'] as Map<String, dynamic>;
-    await ApiClient.patch('/sesiones/${created['id']}/estado', {
-      'estado_sesion': 'realizada',
-    });
     final patient = patientById(patientId);
-    patient?.sessions.add(session);
+    if (patient != null) {
+      patient.sessions.add(
+        _sessionFromJson(created, patient.sessions.length + 1),
+      );
+    }
     notifyListeners();
   }
 

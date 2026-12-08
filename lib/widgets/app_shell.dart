@@ -87,14 +87,25 @@ class AppShell extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(right: 24),
-                      child: Text(
-                        'MENÚ',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.muted,
+                    PopupMenuButton<String>(
+                      tooltip: 'Abrir menú de navegación',
+                      onSelected: (route) => _go(context, route),
+                      itemBuilder: (context) => [
+                        for (final item in _items)
+                          PopupMenuItem<String>(
+                            value: item.route,
+                            child: Text(item.label),
+                          ),
+                      ],
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 24, top: 12, bottom: 12),
+                        child: Text(
+                          'MENÚ  ▾',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
                     ),

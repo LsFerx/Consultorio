@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../services/api_client.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
@@ -262,11 +263,26 @@ class _SessionFormPageState extends State<SessionFormPage> {
                       onChanged: (v) => setState(() => _agendar = v ?? false),
                       title: const Text('Agendar en el calendario'),
                     ),
-                    if (_agendar)
+                    if (_agendar) ...[
                       TimeField(
                         value: _hora,
                         onChanged: (t) => setState(() => _hora = t),
                       ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => ApiClient.openGoogleCalendarEvent(
+                          DateTime(
+                            _proxima!.year,
+                            _proxima!.month,
+                            _proxima!.day,
+                            _hora.hour,
+                            _hora.minute,
+                          ),
+                        ),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const Text('Preparar evento en Google Calendar'),
+                      ),
+                    ],
                   ],
                 ],
               ),

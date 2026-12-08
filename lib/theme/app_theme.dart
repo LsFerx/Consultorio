@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const teal = Color(0xFF347F80);
-  static const tealLight = Color(0xFF4A9B9B);
-  static const tealSoft = Color(0xFFD7ECEC);
-  static const bg = Color(0xFFF7F9F9);
-  static const text = Color(0xFF2D3748);
-  static const muted = Color(0xFF718096);
-  static const line = Color(0xFFCBD5D5);
-  static const bar = Color(0xFFE4EDED);
-  static const green = Color(0xFF38A169);
-  static const orange = Color(0xFFED8936);
-  static const red = Color(0xFFE53E3E);
+  static const coral = Color(0xFFEF7768);
+  static const brown = Color(0xFFAB6039);
+  static const cream = Color(0xFFF4E9D5);
+  static const teal = brown;
+  static const tealLight = coral;
+  static const tealSoft = Color(0xFFF8D8D0);
+  static const bg = cream;
+  static const text = Color(0xFF513C32);
+  static const muted = Color(0xFF8A6856);
+  static const line = Color(0xFFD9BDA8);
+  static const bar = Color(0xFFF7D5C8);
+  static const green = Color(0xFF6F8A58);
+  static const orange = coral;
+  static const red = Color(0xFFB44D3E);
 }
 
 ThemeData buildTheme() {
@@ -22,6 +25,15 @@ ThemeData buildTheme() {
       primary: AppColors.teal,
     ),
     scaffoldBackgroundColor: AppColors.bg,
+    fontFamily: 'Brownist',
+    fontFamilyFallback: const ['Comic Sans MS', 'Trebuchet MS', 'sans-serif'],
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(color: AppColors.text),
+      bodyMedium: TextStyle(color: AppColors.text),
+      titleLarge: TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
+      titleMedium: TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
+      labelLarge: TextStyle(fontWeight: FontWeight.w700),
+    ),
   );
 }
 

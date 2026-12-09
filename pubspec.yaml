@@ -24,3 +24,5 @@ flutter:
     - family: Brownist
       fonts:
         - asset: assets/fonts/Brownist.otf
+  assets:
+    - assets/images/logo_consultorio.png

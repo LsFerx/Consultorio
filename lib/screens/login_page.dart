@@ -60,13 +60,29 @@ class _LoginPageState extends State<LoginPage> {
             width: double.infinity,
             color: AppColors.teal,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            child: const Text(
-              'Consultas terapéuticas',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
-              ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: AppColors.cream,
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Image.asset(
+                      'assets/images/logo_consultorio.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Consultas terapéuticas',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -87,6 +103,13 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          Image.asset(
+                            'assets/images/logo_consultorio.png',
+                            width: 112,
+                            height: 112,
+                            fit: BoxFit.contain,
+                          ),
+                          const SizedBox(height: 12),
                           const Text(
                             'Inicio de sesión',
                             textAlign: TextAlign.center,

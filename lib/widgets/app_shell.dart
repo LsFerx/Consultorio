@@ -49,6 +49,18 @@ class AppShell extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               child: Row(
                 children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.cream,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Image.asset(
+                        'assets/images/logo_consultorio.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   InkWell(
                     onTap: () => _go(context, '/inicio'),
                     child: const Padding(
